@@ -60,7 +60,7 @@ class ReauthenticatorTest extends KernelTestBase {
 
     $oidcSession = $this->container->get('openid_connect.session');
     $this->assertSame(['op' => 'connect', 'uid' => $uid], $oidcSession->retrieveOp(FALSE));
-    $this->assertSame('some/path', $oidcSession->retrieveDestination(FALSE)['destination']);
+    $this->assertSame('base:some/path', $oidcSession->getRedirectLocation()->toUriString());
   }
 
   /**

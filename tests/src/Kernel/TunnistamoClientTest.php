@@ -86,7 +86,10 @@ class TunnistamoClientTest extends KernelTestBase {
     $form = $plugin->buildConfigurationForm([], new FormState());
     $this->assertEquals($configuration['client_scopes'], $form['client_scopes']['#default_value']);
     $this->assertEquals('https://localhost', $form['environment_url']['#default_value']);
-    $this->assertEquals(['test' => 'test'], $form['client_roles']['#options']);
+    $this->assertEquals([
+      'authenticated' => 'Authenticated user',
+      'test' => 'test',
+    ], $form['client_roles']['#options']);
     $this->assertEquals($configuration['client_roles'], $form['client_roles']['#default_value']);
   }
 
