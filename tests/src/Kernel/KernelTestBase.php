@@ -62,8 +62,6 @@ abstract class KernelTestBase extends CoreKernelTestBase {
   protected function setUp(): void {
     parent::setUp();
 
-    // The user config provides the anonymous user name that
-    // User::getDisplayName() falls back to.
     $this->installConfig(['user', 'helfi_tunnistamo']);
     $this->installEntitySchema('action');
     $this->installSchema('user', ['users_data']);
