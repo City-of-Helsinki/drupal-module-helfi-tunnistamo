@@ -6,6 +6,7 @@ namespace Drupal\Tests\helfi_tunnistamo\Kernel;
 
 use Drupal\Core\Form\FormState;
 use Drupal\helfi_tunnistamo\Plugin\OpenIDConnectClient\Tunnistamo;
+use Drupal\openid_connect\Entity\OpenIDConnectClientEntity;
 use Drupal\user\Entity\Role;
 use PHPUnit\Framework\Attributes\CoversClass;
 use PHPUnit\Framework\Attributes\Group;
@@ -83,10 +84,17 @@ class TunnistamoClientTest extends KernelTestBase {
     $this->setupEndpoints();
     $plugin = $this->getPlugin();
     $configuration = $plugin->getConfiguration();
-    $form = $plugin->buildConfigurationForm([], new FormState());
+    // The client plugin form is always built inside the client entity form.
+    $formObject = $this->container->get('entity_type.manager')
+      ->getFormObject('openid_connect_client', 'edit')
+      ->setEntity(OpenIDConnectClientEntity::load('tunnistamo'));
+    $form = $plugin->buildConfigurationForm([], (new FormState())->setFormObject($formObject));
     $this->assertEquals($configuration['client_scopes'], $form['client_scopes']['#default_value']);
     $this->assertEquals('https://localhost', $form['environment_url']['#default_value']);
-    $this->assertEquals(['test' => 'test'], $form['client_roles']['#options']);
+    $this->assertEquals([
+      'authenticated' => 'Authenticated user',
+      'test' => 'test',
+    ], $form['client_roles']['#options']);
     $this->assertEquals($configuration['client_roles'], $form['client_roles']['#default_value']);
   }
 
