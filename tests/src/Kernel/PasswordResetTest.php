@@ -6,6 +6,7 @@ namespace Drupal\Tests\helfi_tunnistamo\Kernel;
 
 use Drupal\Core\Test\AssertMailTrait;
 use Drupal\Tests\user\Traits\UserCreationTrait;
+use Drupal\user\NotificationHandler;
 use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\Attributes\RunTestsInSeparateProcesses;
 
@@ -37,10 +38,11 @@ class PasswordResetTest extends KernelTestBase {
     $this->container->get('externalauth.authmap')
       ->save($external, 'test_provider', 'test_authname');
 
-    _user_mail_notify('password_reset', $external);
+    $notificationHandler = $this->container->get(NotificationHandler::class);
+    $notificationHandler->sendPasswordReset($external);
     $this->assertCount(0, $this->getMails());
 
-    _user_mail_notify('password_reset', $local);
+    $notificationHandler->sendPasswordReset($local);
     $this->assertCount(1, $this->getMails());
     $this->assertMail('to', $local->getEmail());
   }
